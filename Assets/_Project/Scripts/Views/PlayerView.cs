@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public class PlayerView : MonoBehaviour
+public class PlayerView : MonoBehaviour, IPlayerTarget
 {
     private const float GroundedVerticalVelocity = -2f;
 
@@ -10,6 +10,8 @@ public class PlayerView : MonoBehaviour
     
     private CharacterController _characterController;
     private float _verticalVelocity;
+    
+    public Vector3 Position => transform.position;
 
     private void Awake()
     {

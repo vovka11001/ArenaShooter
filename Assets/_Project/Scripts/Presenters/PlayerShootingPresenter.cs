@@ -30,11 +30,10 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
 
     private void HandleShot()
     {
-        if (_shotRayCaster.TryGetHit(_weapon.Range, out RaycastHit hit))
-        {
-            Debug.Log($"Выстрел попали в {hit.collider.name}");
+        if (_shotRayCaster.TryGetHit(_weapon.Range, out RaycastHit hit) == false)
             return;
-        }
-        Debug.Log($"промах");
+        
+        if (hit.collider.TryGetComponent(out HitReceiverView hitReceiverView))
+            hitReceiverView.ReceiveHit(_weapon.Damage);
     }
 }
