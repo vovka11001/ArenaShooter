@@ -9,6 +9,7 @@ public class EnemyView : MonoBehaviour
     [SerializeField] private HitReceiverView _hitReceiver;
     
     public HitReceiverView HitReceiver => _hitReceiver;
+    public Vector3 Position => transform.position;
 
     public void PlaceAt(Vector3 position)
     {
@@ -29,6 +30,12 @@ public class EnemyView : MonoBehaviour
     {
         Destroy(gameObject);
     }
+
+    public void SetStopDistance(float stopDistance)
+    {
+        _agent.stoppingDistance = stopDistance;
+    }
     
     public class Factory : PlaceholderFactory<EnemyView>{}
+    public class BossFactory : PlaceholderFactory<EnemyView>{}
 }

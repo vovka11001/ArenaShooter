@@ -13,3 +13,31 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: 
   _playerMoveSpeed: 5
+  _playerMaxHealth: 100
+  _rangedDamage: 25
+  _fireCooldownSeconds: 0.25
+  _shotRange: 100
+  _enemyRepathIntervalSeconds: 0.25
+  _enemySpawnIntervalSeconds: 0.8
+  _delayBetweenWavesSeconds: 4
+  _regularEnemy:
+    _maxHealth: 75
+    _attackDamage: 10
+    _moveSpeed: 3.5
+    _attackRange: 2
+    _stoppingDistance: 1.5
+    _attackCoolDownSeconds: 1
+  _boss:
+    _maxHealth: 150
+    _attackDamage: 25
+    _moveSpeed: 2.5
+    _attackRange: 2.8
+    _stoppingDistance: 2.2
+    _attackCoolDownSeconds: 1.5
+  _waves:
+  - _regularEnemyCount: 2
+    _bossCount: 1
+  - _regularEnemyCount: 2
+    _bossCount: 1
+  - _regularEnemyCount: 2
+    _bossCount: 1

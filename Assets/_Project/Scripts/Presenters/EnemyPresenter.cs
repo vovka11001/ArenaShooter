@@ -1,23 +1,29 @@
 using System;
 using R3;
+using UnityEngine;
 using Zenject;
 
 public class EnemyPresenter : IDisposable
 {
+    private const float DebugLogDistance = 4f;
+
     private readonly EnemyView _view;
     private readonly IPlayerTarget _playerTarget;
     private readonly Health _health;
     private readonly TimeSpan _repathInterval;
+    private readonly MeleeAttack _attack;
     private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
-    public EnemyPresenter(EnemyView view, GameConfig config, IPlayerTarget playerTarget)
+    public EnemyPresenter(EnemyView view,EnemyStats stats, GameConfig config, IPlayerTarget playerTarget)
     {
         _view = view;
         _playerTarget = playerTarget;
-        _health = new Health(config.EnemyMaxHealth);
+        _health = new Health(stats.MaxHealth);
+        _attack = new MeleeAttack(stats.AttackDamage, stats.AttackRange, stats.AttackCoolDownSeconds);
         _repathInterval = TimeSpan.FromSeconds(config.EnemyRepathIntervalSeconds);
         
-        _view.SetMoveSpeed(config.EnemyMoveSpeed);
+        _view.SetMoveSpeed(stats.MoveSpeed);
+        _view.SetStopDistance(stats.StoppingDistance);
     }
 
     public Observable<Unit> Died => _health.Died;
@@ -30,17 +36,27 @@ public class EnemyPresenter : IDisposable
         ChasePlayer();
         
         Observable.Interval(_repathInterval).Subscribe(_ => ChasePlayer()).AddTo(_subscriptions);
+        Observable.EveryUpdate().Subscribe(_ => TryAttackPlayer()).AddTo(_subscriptions);
+        
+        _attack.Performed.Subscribe(_ => _playerTarget.HitReceiver.ReceiveHit(_attack.Damage)).AddTo(_subscriptions);
     }
 
     public void Dispose()
     {
         _subscriptions.Dispose();
         _health.Dispose();
+        _attack.Dispose();
     }
 
     private void ChasePlayer()
     {
         _view.MoveTo(_playerTarget.Position);
+    }
+
+    private void TryAttackPlayer()
+    {
+        float distanceToPlayer = Vector3.Distance(_view.Position, _playerTarget.Position);
+        _attack.TryAttack(distanceToPlayer);
     }
 
     private void HandleDeath()
@@ -49,5 +65,5 @@ public class EnemyPresenter : IDisposable
         _view.PlayDeath();
     }
     
-    public class Factory : PlaceholderFactory<EnemyView,EnemyPresenter>{}
+    public class Factory : PlaceholderFactory<EnemyView,EnemyStats,EnemyPresenter>{}
 }
