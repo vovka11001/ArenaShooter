@@ -8,18 +8,22 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
     private readonly PlayerInputView _inputView;
     private readonly RangedWeapon _weapon;
     private readonly IShotRayCaster _shotRayCaster;
+    private readonly PlayerModel _playerModel;
     private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
-    public PlayerShootingPresenter(PlayerInputView playerInputView, RangedWeapon rangedWeapon, IShotRayCaster shotRayCaster)
+    public PlayerShootingPresenter(PlayerInputView playerInputView, RangedWeapon rangedWeapon, IShotRayCaster shotRayCaster
+        , PlayerModel playerModel)
+    
     {
         _inputView = playerInputView;
         _weapon = rangedWeapon;
         _shotRayCaster = shotRayCaster;
+        _playerModel = playerModel;
     }
 
     public void Initialize()
     {
-        _inputView.FirePressed.Subscribe(_ => _weapon.PullTrigger()).AddTo(_subscriptions);
+        _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Ranged).Subscribe(_ => _weapon.PullTrigger()).AddTo(_subscriptions);
         _weapon.Fired.Subscribe(_ => HandleShot()).AddTo(_subscriptions);
     }
 

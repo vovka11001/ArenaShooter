@@ -15,12 +15,16 @@ public class GameInstaller : MonoInstaller
     [SerializeField] private EnemySpawnPointsView _enemySpawnPoints;
     [SerializeField] private PlayerHealthBarView _playerHealthBarView;
     [SerializeField] private WaveCounterView _waveCounterView;
+    [SerializeField] private VictoryWindowView _victoryWindowView;
+    [SerializeField] private PlayerMeleeHitScanner _playerMeleeHitScanner;
+    [SerializeField] private PlayerWeaponView _playerWeaponView;
      
     public override void InstallBindings()
     {
         BindConfigs();
         BindPlayer();
         BindEnemies();
+        BindGameFlow();
         BindHud();
     }
 
@@ -40,6 +44,11 @@ public class GameInstaller : MonoInstaller
         Container.BindInterfacesTo<PlayerShootingPresenter>().AsSingle();
         Container.BindInterfacesAndSelfTo<PlayerModel>().AsSingle();
         Container.BindInterfacesTo<PlayerHealthPresenter>().AsSingle();
+        Container.BindInterfacesAndSelfTo<MeleeWeapon>().AsSingle();
+        Container.Bind<IMeleeHitScanner>().FromInstance(_playerMeleeHitScanner);
+        Container.BindInstance(_playerWeaponView);
+        Container.BindInterfacesTo<PlayerMeleePresenter>().AsSingle();
+        Container.BindInterfacesTo<PlayerWeaponSwitchPresenter>().AsSingle();
     }
 
     private void BindEnemies()
@@ -57,5 +66,13 @@ public class GameInstaller : MonoInstaller
         Container.BindInstance(_waveCounterView);
         Container.BindInstance(_playerHealthBarView);
         Container.BindInterfacesTo<HudPresenter>().AsSingle();
+    }
+
+    private void BindGameFlow()
+    {
+        Container.BindInterfacesAndSelfTo<GameSession>().AsSingle();
+        Container.BindInterfacesTo<GameFlowPresenter>().AsSingle();
+        Container.Bind<ISceneReloader>().To<SceneReloader>().AsSingle();
+        Container.BindInstance(_victoryWindowView);
     }
 }

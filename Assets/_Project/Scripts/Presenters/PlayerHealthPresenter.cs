@@ -18,7 +18,6 @@ public class PlayerHealthPresenter : IInitializable,IDisposable
     public void Initialize()
     {
         _playerView.HitReceiver.HitReceived.Subscribe(_playerModel.Health.TakeDamage).AddTo(_subscriptions);
-        _playerModel.Health.Died.Subscribe(_ => Debug.Log("Игрок погиб")).AddTo(_subscriptions);
     }
 
     public void Dispose()
