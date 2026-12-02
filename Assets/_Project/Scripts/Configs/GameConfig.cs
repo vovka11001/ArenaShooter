@@ -17,6 +17,7 @@ public class GameConfig : ScriptableObject
     [SerializeField] private float _enemySpawnIntervalSeconds = 0.8f;
     [SerializeField] private float _delayBetweenWavesSeconds = 4f;
     [SerializeField] private float _restartDelaySeconds = 2f;
+    [SerializeField] private float _enemySpawnSmokeSeconds = 5f;
     [SerializeField] private EnemyStats _regularEnemy = new EnemyStats();
     [SerializeField] private EnemyStats _boss = new EnemyStats();
     [SerializeField] private WaveSettings[] _waves;
@@ -37,4 +38,5 @@ public class GameConfig : ScriptableObject
     public float MeleeReach => _meleeReach;
     public float MeleeRadius => _meleeRadius;
     public float MeleeCooldownSeconds => _meleeCooldownSeconds;
+    public float EnenemySpawnSmokeSeconds => _enemySpawnSmokeSeconds;
 }

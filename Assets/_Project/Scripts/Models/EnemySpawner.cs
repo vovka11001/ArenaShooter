@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using R3;
+using UnityEngine;
 
 public class EnemySpawner : IDisposable
 {
@@ -11,6 +12,7 @@ public class EnemySpawner : IDisposable
     private readonly GameConfig _config;
     private readonly List<EnemyPresenter> _aliveEnemies = new List<EnemyPresenter>();
     private readonly Subject<Unit> _enemyDied =  new Subject<Unit>();
+    private readonly Subject<Vector3> _enemySpawned = new Subject<Vector3>();
     private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
     public EnemySpawner(EnemyView.Factory viewFactory,EnemyView.BossFactory bossFactory, EnemyPresenter.Factory presenterFactory,
@@ -24,12 +26,15 @@ public class EnemySpawner : IDisposable
     }
 
     public Observable<Unit> EnemyDied => _enemyDied;
+    public Observable<Vector3> EnemySpawned => _enemySpawned;
     public int AliveCount => _aliveEnemies.Count;
 
     public void Spawn(EnemyKind kind)
     {
+        Vector3 positon = _spawnPoints.GetRandomPosition();
+        
         EnemyView view = CreateView(kind);
-        view.PlaceAt(_spawnPoints.GetRandomPosition());
+        view.PlaceAt(positon);
         
         EnemyPresenter enemy = _presenterFactory.Create(view, GetStats(kind));
         enemy.Initialize();
@@ -37,6 +42,7 @@ public class EnemySpawner : IDisposable
         enemy.Died.Take(1).Subscribe(_ => HandleEnemyDied(enemy)).AddTo(_subscriptions);
         
         _aliveEnemies.Add(enemy);
+        _enemySpawned.OnNext(positon);
     }
     
     public void Dispose()
@@ -47,6 +53,7 @@ public class EnemySpawner : IDisposable
             enemy.Dispose();
         
         _aliveEnemies.Clear();
+        _enemySpawned.Dispose();
     }
 
     private EnemyView CreateView(EnemyKind kind)

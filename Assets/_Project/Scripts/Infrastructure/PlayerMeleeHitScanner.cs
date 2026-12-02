@@ -32,10 +32,4 @@ public class PlayerMeleeHitScanner : MonoBehaviour, IMeleeHitScanner
         
         return _receivers;
     }
-
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(_lastScanCenter, _lastScanRadius);
-    }
 }

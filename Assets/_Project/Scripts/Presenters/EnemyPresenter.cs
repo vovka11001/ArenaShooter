@@ -7,6 +7,7 @@ public class EnemyPresenter : IDisposable
 {
     private const float DebugLogDistance = 4f;
 
+    private readonly float _spawnSmokeSeconds;
     private readonly EnemyView _view;
     private readonly IPlayerTarget _playerTarget;
     private readonly Health _health;
@@ -16,6 +17,7 @@ public class EnemyPresenter : IDisposable
 
     public EnemyPresenter(EnemyView view,EnemyStats stats, GameConfig config, IPlayerTarget playerTarget)
     {
+        _spawnSmokeSeconds = config.EnenemySpawnSmokeSeconds;
         _view = view;
         _playerTarget = playerTarget;
         _health = new Health(stats.MaxHealth);
@@ -30,6 +32,7 @@ public class EnemyPresenter : IDisposable
 
     public void Initialize()
     {
+        _view.PlaySpawnSmoke(_spawnSmokeSeconds);
         _view.HitReceiver.HitReceived.Subscribe(_health.TakeDamage).AddTo(_subscriptions);
         _health.Died.Subscribe(_ => HandleDeath()).AddTo(_subscriptions);
         
