@@ -18,10 +18,15 @@ public class MeleeAttack : IDisposable
 
    public void TryAttack(float distanceToTarget)
    {
-      if(distanceToTarget > Range)
+      if(IsInRange(distanceToTarget) == false)
          return;
-      
+
       _attackRequested.OnNext(Unit.Default);
+   }
+
+   public bool IsInRange(float distanceToTarget)
+   {
+      return distanceToTarget <= Range;
    }
 
    public void Dispose()

@@ -25,7 +25,10 @@ public class PlayerMeleePresenter : IInitializable, IDisposable
     {
         _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Melee).Subscribe(_ => _weapon.Swing())
             .AddTo(_subscriptions);
-        _weapon.Swung.Subscribe(_ => HandleSwing()).AddTo(_subscriptions);
+        _weapon.Swung.Where(_ => _playerModel.Health.IsDead == false).Subscribe(_ => _playerView.Animator.PlaySlash())
+            .AddTo(_subscriptions);
+        _playerView.Animator.AttackStruck.Where(weapon => weapon == WeaponType.Melee).Subscribe(_ => HandleSwing())
+            .AddTo(_subscriptions);
     }
 
     public void Dispose()
@@ -35,8 +38,6 @@ public class PlayerMeleePresenter : IInitializable, IDisposable
 
     private void HandleSwing()
     {
-        _playerView.Animator.PlaySlash();
-
         foreach(HitReceiverView receiver in _hitScanner.Scan(_weapon.Reach, _weapon.Radius))
             receiver.ReceiveHit(_weapon.Damage);
     }

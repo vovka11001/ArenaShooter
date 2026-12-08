@@ -26,7 +26,10 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
     public void Initialize()
     {
         _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Ranged).Subscribe(_ => _weapon.PullTrigger()).AddTo(_subscriptions);
-        _weapon.Fired.Subscribe(_ => HandleShot()).AddTo(_subscriptions);
+        _weapon.Fired.Where(_ => _playerModel.Health.IsDead == false).Subscribe(_ => _playerView.Animator.PlayShoot())
+            .AddTo(_subscriptions);
+        _playerView.Animator.AttackStruck.Where(weapon => weapon == WeaponType.Ranged).Subscribe(_ => HandleShot())
+            .AddTo(_subscriptions);
     }
 
     public void Dispose()
@@ -36,8 +39,6 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
 
     private void HandleShot()
     {
-        _playerView.Animator.PlayShoot();
-
         if (_shotRayCaster.TryGetHit(_weapon.Range, out RaycastHit hit) == false)
             return;
         

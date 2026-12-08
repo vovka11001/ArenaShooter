@@ -41,7 +41,8 @@ public class EnemyPresenter : IDisposable
         Observable.Interval(_repathInterval).Subscribe(_ => ChasePlayer()).AddTo(_subscriptions);
         Observable.EveryUpdate().Subscribe(_ => UpdateEnemy()).AddTo(_subscriptions);
 
-        _attack.Performed.Subscribe(_ => AttackPlayer()).AddTo(_subscriptions);
+        _attack.Performed.Subscribe(_ => _view.Animator.PlaySlash()).AddTo(_subscriptions);
+        _view.Animator.AttackStruck.Subscribe(_ => StrikePlayer()).AddTo(_subscriptions);
     }
 
     public void Dispose()
@@ -64,14 +65,18 @@ public class EnemyPresenter : IDisposable
 
     private void TryAttackPlayer()
     {
-        float distanceToPlayer = Vector3.Distance(_view.Position, _playerTarget.Position);
-        _attack.TryAttack(distanceToPlayer);
+        _attack.TryAttack(GetDistanceToPlayer());
     }
 
-    private void AttackPlayer()
+    private void StrikePlayer()
     {
-        _view.Animator.PlaySlash();
-        _playerTarget.HitReceiver.ReceiveHit(_attack.Damage);
+        if (_attack.IsInRange(GetDistanceToPlayer()))
+            _playerTarget.HitReceiver.ReceiveHit(_attack.Damage);
+    }
+
+    private float GetDistanceToPlayer()
+    {
+        return Vector3.Distance(_view.Position, _playerTarget.Position);
     }
 
     private void HandleHit(int damage)

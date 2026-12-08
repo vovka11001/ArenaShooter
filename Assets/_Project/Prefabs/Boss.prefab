@@ -578,6 +578,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1947661023289072, guid: 9045014d7c0641e4e82018d4ebbfa022, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6986085330456567262}
+    - targetCorrespondingSourceObject: {fileID: 1947661023289072, guid: 9045014d7c0641e4e82018d4ebbfa022, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7489199318628686066}
   m_SourcePrefab: {fileID: 100100000, guid: 9045014d7c0641e4e82018d4ebbfa022, type: 3}
 --- !u!95 &7560907987427398814 stripped
 Animator:
@@ -607,5 +610,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _animator: {fileID: 7560907987427398814}
+  _eventReceiver: {fileID: 7489199318628686066}
   _moveDampSeconds: 0.1
   _deathFadeSeconds: 0.15
+--- !u!114 &7489199318628686066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7619984354460233714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e925d3b05d0224f18ab8dff83176fecb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
