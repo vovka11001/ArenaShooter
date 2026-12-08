@@ -68,18 +68,18 @@ public class EnemyPresenter : IDisposable
         if (_view.Animator.IsAttacking)
             return;
 
-        _attack.TryAttack(GetDistanceToPlayer());
+        _attack.TryAttack(GetSqrDistanceToPlayer());
     }
 
     private void StrikePlayer()
     {
-        if (_attack.IsInRange(GetDistanceToPlayer()))
+        if (_attack.IsInRange(GetSqrDistanceToPlayer()))
             _playerTarget.HitReceiver.ReceiveHit(_attack.Damage);
     }
 
-    private float GetDistanceToPlayer()
+    private float GetSqrDistanceToPlayer()
     {
-        return Vector3.Distance(_view.Position, _playerTarget.Position);
+        return (_playerTarget.Position - _view.Position).sqrMagnitude;
     }
 
     private void HandleHit(int damage)
