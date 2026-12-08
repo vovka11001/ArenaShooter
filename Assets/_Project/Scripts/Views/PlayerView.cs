@@ -8,12 +8,14 @@ public class PlayerView : MonoBehaviour, IPlayerTarget
     [SerializeField] private float _gravity = -20f;
     [SerializeField] private float _rotationSpeedDegrees = 720f;
     [SerializeField] private HitReceiverView _hitReceiver;
-    
+    [SerializeField] private CharacterAnimator _animator;
+
     private CharacterController _characterController;
     private float _verticalVelocity;
-    
+
     public Vector3 Position => transform.position;
     public HitReceiverView HitReceiver => _hitReceiver;
+    public CharacterAnimator Animator => _animator;
 
     private void Awake()
     {

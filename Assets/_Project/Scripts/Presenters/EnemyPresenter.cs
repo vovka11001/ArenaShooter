@@ -33,15 +33,16 @@ public class EnemyPresenter : IDisposable
     public void Initialize()
     {
         _view.PlaySpawnSmoke(_spawnSmokeSeconds);
-        _view.HitReceiver.HitReceived.Subscribe(_health.TakeDamage).AddTo(_subscriptions);
+        _view.HitReceiver.HitReceived.Subscribe(HandleHit).AddTo(_subscriptions);
         _health.Died.Subscribe(_ => HandleDeath()).AddTo(_subscriptions);
-        
+
         ChasePlayer();
-        
+
         Observable.Interval(_repathInterval).Subscribe(_ => ChasePlayer()).AddTo(_subscriptions);
-        Observable.EveryUpdate().Subscribe(_ => TryAttackPlayer()).AddTo(_subscriptions);
-        
-        _attack.Performed.Subscribe(_ => _playerTarget.HitReceiver.ReceiveHit(_attack.Damage)).AddTo(_subscriptions);
+        Observable.EveryUpdate().Subscribe(_ => UpdateEnemy()).AddTo(_subscriptions);
+
+        _attack.Performed.Subscribe(_ => _view.Animator.PlaySlash()).AddTo(_subscriptions);
+        _view.Animator.AttackStruck.Subscribe(_ => StrikePlayer()).AddTo(_subscriptions);
     }
 
     public void Dispose()
@@ -56,10 +57,37 @@ public class EnemyPresenter : IDisposable
         _view.MoveTo(_playerTarget.Position);
     }
 
+    private void UpdateEnemy()
+    {
+        _view.Animator.SetMoveDirection(_view.LocalMoveDirection);
+        TryAttackPlayer();
+    }
+
     private void TryAttackPlayer()
     {
-        float distanceToPlayer = Vector3.Distance(_view.Position, _playerTarget.Position);
-        _attack.TryAttack(distanceToPlayer);
+        if (_view.Animator.IsAttacking)
+            return;
+
+        _attack.TryAttack(GetSqrDistanceToPlayer());
+    }
+
+    private void StrikePlayer()
+    {
+        if (_attack.IsInRange(GetSqrDistanceToPlayer()))
+            _playerTarget.HitReceiver.ReceiveHit(_attack.Damage);
+    }
+
+    private float GetSqrDistanceToPlayer()
+    {
+        return (_playerTarget.Position - _view.Position).sqrMagnitude;
+    }
+
+    private void HandleHit(int damage)
+    {
+        _health.TakeDamage(damage);
+
+        if (_health.IsDead == false)
+            _view.Animator.PlayHit();
     }
 
     private void HandleDeath()
