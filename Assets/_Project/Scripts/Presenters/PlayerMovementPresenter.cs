@@ -9,15 +9,17 @@ public class PlayerMovementPresenter : IInitializable, IDisposable
    private readonly PlayerInputView _inputView;
    private readonly CameraView _cameraView;
    private readonly PlayerView _playerView;
+   private readonly PlayerModel _playerModel;
    private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
    public PlayerMovementPresenter(GameConfig config, PlayerInputView inputView, CameraView cameraView,
-      PlayerView playerView)
+      PlayerView playerView, PlayerModel playerModel)
    {
       _config = config;
       _inputView = inputView;
       _cameraView = cameraView;
       _playerView = playerView;
+      _playerModel = playerModel;
    }
 
    public void Initialize()
@@ -32,11 +34,18 @@ public class PlayerMovementPresenter : IInitializable, IDisposable
 
    private void UpdateMovement()
    {
+      if (_playerModel.Health.IsDead)
+      {
+         _playerView.Move(Vector3.zero);
+         return;
+      }
+
       Vector2 moveInput = _inputView.ReadMoveInput();
       Vector3 cameraForward = _cameraView.PlanarForward;
       Vector3 moveDirection = _cameraView.PlanarForward * moveInput.y + _cameraView.PlanarRight * moveInput.x;
       
       _playerView.Move(moveDirection * _config.PlayerMoveSpeed);
       _playerView.RotateTowards(cameraForward);
+      _playerView.Animator.SetMoveDirection(moveInput);
    }
 }

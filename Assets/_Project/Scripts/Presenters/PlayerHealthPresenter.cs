@@ -17,11 +17,20 @@ public class PlayerHealthPresenter : IInitializable,IDisposable
 
     public void Initialize()
     {
-        _playerView.HitReceiver.HitReceived.Subscribe(_playerModel.Health.TakeDamage).AddTo(_subscriptions);
+        _playerView.HitReceiver.HitReceived.Subscribe(HandleHit).AddTo(_subscriptions);
+        _playerModel.Health.Died.Subscribe(_ => _playerView.Animator.PlayDeath()).AddTo(_subscriptions);
     }
 
     public void Dispose()
     {
         _subscriptions.Dispose();
+    }
+
+    private void HandleHit(int damage)
+    {
+        _playerModel.Health.TakeDamage(damage);
+
+        if (_playerModel.Health.IsDead == false)
+            _playerView.Animator.PlayHit();
     }
 }

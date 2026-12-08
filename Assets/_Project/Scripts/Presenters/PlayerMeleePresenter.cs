@@ -8,15 +8,17 @@ public class PlayerMeleePresenter : IInitializable, IDisposable
     private readonly PlayerModel _playerModel;
     private readonly MeleeWeapon _weapon;
     private readonly IMeleeHitScanner _hitScanner;
+    private readonly PlayerView _playerView;
     private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
     public PlayerMeleePresenter(PlayerInputView inputView, PlayerModel playerModel, MeleeWeapon weapon,
-        IMeleeHitScanner hitScanner)
+        IMeleeHitScanner hitScanner, PlayerView playerView)
     {
         _inputView = inputView;
         _playerModel = playerModel;
         _weapon = weapon;
         _hitScanner = hitScanner;
+        _playerView = playerView;
     }
 
     public void Initialize()
@@ -33,6 +35,8 @@ public class PlayerMeleePresenter : IInitializable, IDisposable
 
     private void HandleSwing()
     {
+        _playerView.Animator.PlaySlash();
+
         foreach(HitReceiverView receiver in _hitScanner.Scan(_weapon.Reach, _weapon.Radius))
             receiver.ReceiveHit(_weapon.Damage);
     }

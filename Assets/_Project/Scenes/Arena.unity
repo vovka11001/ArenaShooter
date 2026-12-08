@@ -768,10 +768,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 95146818720639902, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: cf70a55bffdda4bcc8e57957343821e3, type: 2}
+    - target: {fileID: 95146818720639902, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1000615490526886, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2021136952}
   m_SourcePrefab: {fileID: 100100000, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
 --- !u!1001 &96592679
 PrefabInstance:
@@ -977,6 +988,7 @@ MonoBehaviour:
   _gravity: -20
   _rotationSpeedDegrees: 720
   _hitReceiver: {fileID: 181884469}
+  _animator: {fileID: 2021136952}
 --- !u!114 &181884466
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9345,11 +9357,36 @@ Transform:
   - {fileID: 246738939}
   m_Father: {fileID: 136344372}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!1 &2021136949 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1000615490526886, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
+  m_PrefabInstance: {fileID: 94678226}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2021136950 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4121066158211082, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
   m_PrefabInstance: {fileID: 94678226}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &2021136951 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 95146818720639902, guid: 315d4ef298f6acc4b88941bfbb81bc8d, type: 3}
+  m_PrefabInstance: {fileID: 94678226}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2021136952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2021136949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdde7aba0c13b4527a869ec4fb1cd168, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _animator: {fileID: 2021136951}
+  _moveDampSeconds: 0.1
+  _deathFadeSeconds: 0.15
 --- !u!1 &2060260500
 GameObject:
   m_ObjectHideFlags: 0

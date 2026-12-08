@@ -9,16 +9,18 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
     private readonly RangedWeapon _weapon;
     private readonly IShotRayCaster _shotRayCaster;
     private readonly PlayerModel _playerModel;
+    private readonly PlayerView _playerView;
     private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
     public PlayerShootingPresenter(PlayerInputView playerInputView, RangedWeapon rangedWeapon, IShotRayCaster shotRayCaster
-        , PlayerModel playerModel)
-    
+        , PlayerModel playerModel, PlayerView playerView)
+
     {
         _inputView = playerInputView;
         _weapon = rangedWeapon;
         _shotRayCaster = shotRayCaster;
         _playerModel = playerModel;
+        _playerView = playerView;
     }
 
     public void Initialize()
@@ -34,6 +36,8 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
 
     private void HandleShot()
     {
+        _playerView.Animator.PlayShoot();
+
         if (_shotRayCaster.TryGetHit(_weapon.Range, out RaycastHit hit) == false)
             return;
         
