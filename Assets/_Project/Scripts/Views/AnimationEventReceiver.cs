@@ -8,7 +8,6 @@ public class AnimationEventReceiver : MonoBehaviour
 
     public Observable<Unit> AttackStruck => _attackStruck;
 
-    // Вызывается Animation Event на клипах атак в момент удара или выстрела.
     private void OnAttackStrike()
     {
         _attackStruck.OnNext(Unit.Default);
