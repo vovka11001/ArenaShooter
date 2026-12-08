@@ -23,7 +23,9 @@ public class PlayerMeleePresenter : IInitializable, IDisposable
 
     public void Initialize()
     {
-        _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Melee).Subscribe(_ => _weapon.Swing())
+        _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Melee
+                && _playerView.Animator.IsAttacking == false)
+            .Subscribe(_ => _weapon.Swing())
             .AddTo(_subscriptions);
         _weapon.Swung.Where(_ => _playerModel.Health.IsDead == false).Subscribe(_ => _playerView.Animator.PlaySlash())
             .AddTo(_subscriptions);

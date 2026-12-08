@@ -17,5 +17,7 @@ public static class AnimationHashes
     {
         public static readonly int Empty = Animator.StringToHash("Empty");
         public static readonly int Death = Animator.StringToHash("Death");
+        public static readonly int Shoot = Animator.StringToHash("Shoot");
+        public static readonly int Slash = Animator.StringToHash("Slash");
     }
 }

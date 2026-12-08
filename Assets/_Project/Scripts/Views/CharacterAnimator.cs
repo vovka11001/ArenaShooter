@@ -16,6 +16,8 @@ public class CharacterAnimator : MonoBehaviour
     private readonly Subject<WeaponType> _attackStruck = new Subject<WeaponType>();
 
     private WeaponType? _pendingAttack;
+    private int _pendingTriggerHash;
+    private int _pendingStateHash;
     private IDisposable _eventSubscription;
 
     public Observable<WeaponType> AttackStruck => _attackStruck;
@@ -30,6 +32,12 @@ public class CharacterAnimator : MonoBehaviour
     private void Awake()
     {
         _eventSubscription = _eventReceiver.AttackStruck.Subscribe(_ => ReleasePendingAttack());
+    }
+
+    private void Update()
+    {
+        if (IsAttacking && IsPendingAttackAnimationActive() == false)
+            CancelInterruptedAttack();
     }
 
     private void OnDestroy()
@@ -51,12 +59,12 @@ public class CharacterAnimator : MonoBehaviour
 
     public void PlayShoot()
     {
-        StartAttack(WeaponType.Ranged, AnimationHashes.Parameters.Shoot);
+        StartAttack(WeaponType.Ranged, AnimationHashes.Parameters.Shoot, AnimationHashes.States.Shoot);
     }
 
     public void PlaySlash()
     {
-        StartAttack(WeaponType.Melee, AnimationHashes.Parameters.Slash);
+        StartAttack(WeaponType.Melee, AnimationHashes.Parameters.Slash, AnimationHashes.States.Slash);
     }
 
     public void PlayHit()
@@ -77,10 +85,14 @@ public class CharacterAnimator : MonoBehaviour
             _animator.CrossFadeInFixedTime(AnimationHashes.States.Empty, _deathFadeSeconds, ActionsLayerIndex);
     }
 
-    private void StartAttack(WeaponType weapon, int triggerHash)
+    private void StartAttack(WeaponType weapon, int triggerHash, int stateHash)
     {
-        ReleasePendingAttack();
+        if (IsAttacking)
+            return;
+
         _pendingAttack = weapon;
+        _pendingTriggerHash = triggerHash;
+        _pendingStateHash = stateHash;
         _animator.SetTrigger(triggerHash);
     }
 
@@ -92,5 +104,29 @@ public class CharacterAnimator : MonoBehaviour
         WeaponType weapon = _pendingAttack.Value;
         _pendingAttack = null;
         _attackStruck.OnNext(weapon);
+    }
+
+    private bool IsPendingAttackAnimationActive()
+    {
+        if (_animator.GetBool(_pendingTriggerHash))
+            return true;
+
+        for (int layerIndex = BaseLayerIndex; layerIndex < _animator.layerCount; layerIndex++)
+        {
+            if (_animator.GetCurrentAnimatorStateInfo(layerIndex).shortNameHash == _pendingStateHash)
+                return true;
+
+            if (_animator.IsInTransition(layerIndex)
+                && _animator.GetNextAnimatorStateInfo(layerIndex).shortNameHash == _pendingStateHash)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void CancelInterruptedAttack()
+    {
+        Debug.LogWarning($"{name}: атака {_pendingAttack} прервана до Animation Event, урон не нанесён.", this);
+        _pendingAttack = null;
     }
 }

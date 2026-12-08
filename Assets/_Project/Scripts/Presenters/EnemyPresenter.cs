@@ -65,6 +65,9 @@ public class EnemyPresenter : IDisposable
 
     private void TryAttackPlayer()
     {
+        if (_view.Animator.IsAttacking)
+            return;
+
         _attack.TryAttack(GetDistanceToPlayer());
     }
 

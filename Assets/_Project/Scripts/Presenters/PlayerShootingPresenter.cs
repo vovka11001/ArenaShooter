@@ -25,7 +25,9 @@ public class PlayerShootingPresenter : IInitializable, IDisposable
 
     public void Initialize()
     {
-        _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Ranged).Subscribe(_ => _weapon.PullTrigger()).AddTo(_subscriptions);
+        _inputView.FirePressed.Where(_ => _playerModel.CurrentWeapon.CurrentValue == WeaponType.Ranged
+                && _playerView.Animator.IsAttacking == false)
+            .Subscribe(_ => _weapon.PullTrigger()).AddTo(_subscriptions);
         _weapon.Fired.Where(_ => _playerModel.Health.IsDead == false).Subscribe(_ => _playerView.Animator.PlayShoot())
             .AddTo(_subscriptions);
         _playerView.Animator.AttackStruck.Where(weapon => weapon == WeaponType.Ranged).Subscribe(_ => HandleShot())
